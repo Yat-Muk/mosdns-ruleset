@@ -118,16 +118,28 @@ jobs:
 
           rm -rf tmp
 
-      - name: Release and upload 'mosdns' assets
-        uses: svenstaro/upload-release-action@v2
-        with:
-          repo_token: ${{ secrets.GITHUB_TOKEN }}
-          release_name: mosdns-ruleset
-          tag: mosdns-ruleset
-          overwrite: true
-          body: "mosdns ruleset 规则集文件，包含 .txt 格式"
-          file_glob: true
-          file: ./mosdns-ruleset/*
+- name: Release and upload 'mosdns' assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          if ! gh release view mosdns-ruleset >/dev/null 2>&1; then
+            gh release create mosdns-ruleset --title "mosdns-ruleset" --notes "mosdns ruleset 规则集文件，包含 .txt 格式"
+          fi
+          for file in ./mosdns-ruleset/*; do
+            echo "Uploading ${file}..."
+            for attempt in 1 2 3 4 5; do
+              if gh release upload mosdns-ruleset "${file}" --clobber; then
+                break
+              fi
+              if [ "${attempt}" -eq 5 ]; then
+                echo "Failed to upload ${file} after 5 attempts"
+                exit 1
+              fi
+              echo "Upload failed, retrying in 10s (attempt ${attempt}/5)..."
+              sleep 10
+            done
+          done
 
       - name: Git push assets to "mosdns" branch
         run: |
