@@ -118,7 +118,7 @@ jobs:
 
           rm -rf tmp
 
-- name: Release and upload 'mosdns' assets
+      - name: Release and upload 'mosdns' assets
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
